@@ -106,7 +106,7 @@ if(a=="refund"){const b=writeBatch(db);b.update(doc(db,"withdrawals",id),{status
 if(a=="uh"){hu=hu==id?null:id;return draw()}
 if(a=="dj")await deleteDoc(doc(db,"jobs",id));if(a=="dn")await deleteDoc(doc(db,"notices",id));if(a=="dc")await deleteDoc(doc(db,"coupons",id));if(a=="db")await deleteDoc(doc(db,"banners",id));if(a=="ri")await deleteDoc(doc(db,"icons",id))}
 async function addJob(){const t=$("#jt").value.trim(),r=+$("#jr").value;if(!t||!r)return alert("Title and reward required");await addDoc(collection(db,"jobs"),{title:t,category:$("#jc").value,reward:r,desc:$("#jd").value,createdAt:serverTimestamp()})}
-async function sendNote(){const t=$("#nt").value.trim();if(t){await addDoc(collection(db,"notices"),{text:t,createdAt:serverTimestamp()});alert("Sent to all users!")}}
+async function sendNote(){const t=$("#nt").value.trim();if(t){await addDoc(collection(db,"notices"),{text:t,createdAt:serverTimestamp()});try{const r=await fetch("/api/notify",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await auth.currentUser.getIdToken()},body:JSON.stringify({text:t})});const j=await r.json();if(!r.ok)throw new Error(j.error);$("#nt")&&($("#nt").value="");alert("Sent to all users!")}catch(x){alert("Notice saved, but phone notification failed: "+x.message)}}}
 onAuthStateChanged(auth,u=>{un.forEach(f=>f());un=[];if(!u)return login();if(u.email!=ADMIN_EMAIL){signOut(auth);return login("This account is not an admin.")}
 un=Object.keys(D).map(k=>onSnapshot(collection(db,k),s=>{D[k]=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));draw()}))})
 </script></body></html>
