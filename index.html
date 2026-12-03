@@ -12,7 +12,7 @@
 @keyframes ld{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
 @media(prefers-reduced-motion:reduce){#splash *,#splash:before{animation-duration:.01s!important}}</style><link rel="stylesheet" href="style.css"><script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script><script>
 window.OneSignalDeferred=window.OneSignalDeferred||[];
-OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"d68a980c-786e-4c83-8812-43dc60fbb758",serviceWorkerPath:"sw.js"});OneSignal.Slidedown.promptPush()});
+OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:"d68a980c-786e-4c83-8812-43dc60fbb758",serviceWorkerPath:"sw.js",welcomeNotification:{title:"🎉 Welcome to Freelancer World!",message:"আমাদের সাথে যুক্ত হওয়ার জন্য ধন্যবাদ। নতুন কাজ ও গুরুত্বপূর্ণ নোটিশ সবার আগে পাবেন। 💼✨"}});OneSignal.Slidedown.promptPush()});
 const fwSound=new Audio("/notify.mp3");
 addEventListener("pointerdown",()=>{fwSound.muted=true;fwSound.play().then(()=>{fwSound.pause();fwSound.currentTime=0;fwSound.muted=false}).catch(()=>{fwSound.muted=false})},{once:true});
 </script></head><body><div id="splash"><div class="lg"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="36"/><ellipse cx="50" cy="50" rx="16" ry="36"/><path d="M14 50h72M50 14v72"/></svg></div><h1>Freelancer World</h1><p>Work online. Earn dollars.</p><div class="bar"><i></i></div></div><script>if(sessionStorage.fwS)document.getElementById("splash").remove();else sessionStorage.fwS=1</script><div id="app"></div>
