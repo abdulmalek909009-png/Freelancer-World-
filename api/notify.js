@@ -1,16 +1,24 @@
 // Admin ke Firebase token diye jachai kore, tarpor OneSignal diye sobaike push pathay.
-// Secret gulo Vercel er Environment Variables e thakbe, ei file e na.
+// Shudhu ONESIGNAL_API_KEY Vercel er Environment Variables e thakbe, ei file e na.
+const SITE = "https://freelancer-world.vercel.app";
+const ADMIN_EMAIL = "mmbnb2022@gmail.com";
 module.exports = async (req, res) => {
   try {
     if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
-    const { ONESIGNAL_API_KEY, FIREBASE_API_KEY, ADMIN_EMAIL } = process.env;
-    if (!ONESIGNAL_API_KEY || !FIREBASE_API_KEY || !ADMIN_EMAIL)
-      return res.status(500).json({ error: "Vercel environment variable missing" });
+    const { ONESIGNAL_API_KEY } = process.env;
+    if (!ONESIGNAL_API_KEY)
+      return res.status(500).json({ error: "Vercel e ONESIGNAL_API_KEY nei" });
+
+    // Firebase er public apiKey site er firebase-config.js theke newa hoy
+    const config = await (await fetch(SITE + "/firebase-config.js")).text();
+    const FIREBASE_API_KEY = config.match(/AIza[0-9A-Za-z_-]{35}/)?.[0];
+    if (!FIREBASE_API_KEY)
+      return res.status(500).json({ error: "firebase-config.js e apiKey paoa jayni" });
 
     const idToken = (req.headers.authorization || "").replace("Bearer ", "");
     const check = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + FIREBASE_API_KEY, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Referer: SITE + "/" },
       body: JSON.stringify({ idToken })
     });
     const user = (await check.json()).users?.[0];
@@ -29,7 +37,7 @@ module.exports = async (req, res) => {
         included_segments: ["Total Subscriptions"],
         headings: { en: "Freelancer World" },
         contents: { en: text },
-        url: "https://freelancer-world.vercel.app"
+        url: SITE
       })
     });
     const out = await push.json();
