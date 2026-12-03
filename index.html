@@ -68,21 +68,22 @@ handoffLock=0;return}
 if(chat.mode=="human"&&chat.status=="closed"){handoffLock=1;
 try{await setDoc(doc(db,"chats",U.uid),{mode:"bot",asks:0,humanWelcomed:false},{merge:true})}catch(e){console.error("handoff reset failed",e)}
 handoffLock=0}}
-function ensureChat(){if(cOn)return;cOn=1;un.push(onSnapshot(doc(db,"chats",U.uid),x=>{chat=x.data()||{};buildForms(fl);chatAutoFlow();draw()}),onSnapshot(query(collection(db,"chats",U.uid,"msgs"),orderBy("createdAt")),x=>{cmsgs=x.docs.map(d=>d.data());draw()}))}
+function ensureChat(){if(cOn)return;cOn=1;un.push(onSnapshot(doc(db,"chats",U.uid),x=>{chat=x.data()||{};chatAutoFlow();draw()}),onSnapshot(query(collection(db,"chats",U.uid,"msgs"),orderBy("createdAt")),x=>{cmsgs=x.docs.map(d=>d.data());draw()}))}
 let ttU=0,lastTp=0,seenN=-1;
 function typingPing(){if((chat.mode||"bot")!="human")return;const n=Date.now();clearTimeout(ttU);if(n-lastTp>2000){lastTp=n;setDoc(doc(db,"chats",U.uid),{userTyping:n},{merge:true})}ttU=setTimeout(()=>{lastTp=0;setDoc(doc(db,"chats",U.uid),{userTyping:0},{merge:true})},2500)}
 const BOT_NAME="Assistant";
 const BASE_AL={gmail:["gmail","google mail","জিমেইল","জিমেল","গুগল মেইল"],facebook:["facebook","fb","ফেসবুক","ফেইসবুক"],instagram:["instagram","insta","ig","ইনস্টাগ্রাম","ইন্সটাগ্রাম"]};
 const SUPPORT_WORDS=["customer support","customer care","customer service","live agent","real agent","talk to agent","human agent","talk to human","real person","speak to someone","moderator","কাস্টমার সাপোর্ট","কাস্টমার কেয়ার","কাস্টমার সার্ভিস","সাপোর্ট টিম","এজেন্ট","মডারেটর","মানুষের সাথে","মানুষ চাই"];
 const isBn=t=>/[\u0980-\u09FF]/.test(t);
-const GREET_RE=/(^|\s)(hi+|hello|hey|hlw|hola)(\s|$|[!.,?])|assalam|salam|সালাম|হ্যালো|হাই|কেমন আছ|kemon ach|kmn ach|কি খবর|ki khobor/i;
+const GREET_RE=/(^|\s)(hi+|hello|hey|hlw|hola)(\s|$|[!.,?])|how are you|how r u|\bhru\b|assalam|salam|সালাম|হ্যালো|হাই|কেমন আছ|kemon ach|kmn ach|কি খবর|ki khobor/i;
 const THANKS_RE=/thank|thx|ধন্যবাদ|শুকরিয়া|জাজাকাল্লাহ/i,BYE_RE=/(^|\s)(bye|goodbye)(\s|$)|বিদায়|আল্লাহ হাফেজ|allah hafez/i;
 const WHO_RE=/who are you|what can you do|what do you do|your name|^help$|তুমি কে|আপনি কে|কি করতে পার|কী করতে পার|কি কি করতে|সাহায্য|হেল্প/i;
 const HOWTO_RE=/(how (do|can|to)|kivabe|kemne)[\s\S]*(support|contact|talk|reach|jogajog)|(কিভাবে|কীভাবে|কেমনে)[\s\S]*(সাপোর্ট|যোগাযোগ|কথা)/i;
 const BEST_RE=/best offer|best deal|top offer|best option|which is best|highest|most money|সেরা অফার|ভালো অফার|সবচেয়ে ভালো|কোনটা ভালো|কোন কাজ ভালো|বেশি টাকা|কোনটায় বেশি/i;
-const REFER_RE=/refer|invite|রেফার|রেফারেল/i,WD_RE=/withdraw|payout|paypal|cash ?out|payment|উইথড্র|টাকা তুল|তুলব|তুলতে|পেমেন্ট|পেপাল|পে পাল/i;
-const TARGET_RE=/target|bonus|বোনাস|টার্গেট/i,GIFT_RE=/coupon|gift|promo|কুপন|গিফট/i,ADS_RE=/ads view|video|ভিডিও|এডস/i;
-const PASS_RE=/password|পাসওয়ার্ড|পাস ওয়ার্ড|পাসওর্ড/i,RATE_RE=/rate|price|how much|list|রেট|দাম|কত|প্রাইস/i,STAT_RE=/open|close|status|active|খোলা|বন্ধ|চালু|অফ/i,HOW_RE=/how|kivabe|kemne|submit|sell|earn|বিক্রি|কিভাবে|কীভাবে|কেমনে|করব|করবো|আয়|ইনকাম/i;
+const REFER_RE=/refe?r|refar|referal|referel|refrel|invite|রেফার|রেফারেল|রেফারাল/i,WD_RE=/withdraw|withdrow|widraw|withdrw|widro|taka ?(tul|nib|ney)|tulbo|tulte|payout|paypal|cash ?out|payment|উইথড্র|টাকা তুল|তুলব|তুলতে|পেমেন্ট|পেপাল|পে পাল/i;
+const TARGET_RE=/target|bonus|bonas|bonush|বোনাস|টার্গেট/i,GIFT_RE=/coupon|gift|promo|কুপন|গিফট/i,ADS_RE=/ads view|video|ভিডিও|এডস/i;
+const APPR_RE=/approve|approval|review|pending|reject|অ্যাপ্রুভ|এপ্রুভ|এ্যাপ্রুভ|রিভিউ|পেন্ডিং|রিজেক্ট|বাতিল|কতক্ষণ লাগে|কবে পাব/i,BAL_RE=/balance|blance|ব্যালেন্স|ব্যালান্স/i,LEAD_RE=/leader|র‍্যাঙ্ক|লিডার|top earner/i;
+const PASS_RE=/password|pasword|pass word|pasword|পাসওয়ার্ড|পাস ওয়ার্ড|পাসওর্ড/i,RATE_RE=/rate|ret\b|price|how much|list|dam\b|koto|kto\b|রেট|দাম|কত|প্রাইস/i,STAT_RE=/open|close|status|active|chalu|bondho|cholche|খোলা|বন্ধ|চালু|চলছে|অফ/i,HOW_RE=/\bhow\b|kivabe|kibhabe|kmne|kemne|korte hobe|korbo|submit|sell|earn|বিক্রি|কিভাবে|কীভাবে|কেমনে|করব|করবো|আয়|ইনকাম/i;
 function botTypes(){const o=Object.keys(FORMS).map(k=>{const F=FORMS[k],nm=F.n;return{k,name:nm,al:[nm.toLowerCase(),...(BASE_AL[k]||[])]}});o.push({k:"math",name:"Math Earn",al:["math earn","math","গণিত","ম্যাথ"]},{k:"micro",name:"Micro Job",al:["micro job","microjob","micro","মাইক্রো"]});return o}
 function isSupportReq(t){const tl=t.toLowerCase();return SUPPORT_WORDS.some(w=>tl.includes(w.toLowerCase()))}
 const greetText=L=>L=="bn"?`স্বাগতম Freelancer World এ! আমি আপনার ভার্চুয়াল ${BOT_NAME} 🤖। আমি রেট, কোন কাজ খোলা আছে, একাউন্ট বিক্রির নিয়ম, পাসওয়ার্ড, টাকা তোলা আর রেফার নিয়ে সাহায্য করতে পারি। আপনাকে কীভাবে সাহায্য করতে পারি?`:`Welcome to Freelancer World! I'm your virtual ${BOT_NAME} 🤖. I can help with rates, which jobs are open, how to sell accounts, passwords, withdrawals and referrals. How can I help you today?`;
@@ -110,13 +111,53 @@ if(REFER_RE.test(tl))return x("Share your referral link (Home → Refer). You ea
 if(WD_RE.test(tl))return x(`Withdrawals: minimum $0.50, PayPal only, and a ${Math.round(FEE*100)}% fee is deducted. Go to Wallet, choose an amount, enter your PayPal email and tap Withdraw. You can follow the status in Withdraw history.`,`টাকা তোলার নিয়ম: সর্বনিম্ন $0.50, শুধু PayPal, আর ${Math.round(FEE*100)}% ফি কাটা হয়। Wallet এ গিয়ে পরিমাণ বেছে নিন, PayPal ইমেইল দিন এবং Withdraw চাপুন। অবস্থা Withdraw history তে দেখতে পাবেন।`);
 if(TARGET_RE.test(tl))return x("Target Bonus: sell 10 Gmail accounts successfully and claim an extra $1.00 bonus in the Target section. You can repeat it as many times as you like.","টার্গেট বোনাস: ১০টি Gmail সফলভাবে বিক্রি করলে Target সেকশন থেকে অতিরিক্ত $1.00 বোনাস নিতে পারবেন। যতবার ইচ্ছা এটা করা যায়।");
 if(GIFT_RE.test(tl))return x("Gift Code: open Gift on Home, enter your coupon code and tap Redeem. Each code can be used once per account.","গিফট কোড: হোম থেকে Gift এ ঢুকে কুপন কোড লিখুন এবং Redeem চাপুন। প্রতিটি কোড একটি একাউন্টে একবারই ব্যবহার করা যায়।");
-if(ADS_RE.test(tl)){const vs=videos.filter(v=>v.active!==false);return vs.length?x(`Ads View: open it from Home, tap "Watch now" and keep the tab open. You earn ${money(vs[0].earnPerMin||.001)} for every minute you watch.`,`Ads View: হোম থেকে খুলে "Watch now" চাপুন এবং ট্যাব খোলা রাখুন। প্রতি মিনিট দেখলে ${money(vs[0].earnPerMin||.001)} করে পাবেন।`):x("There are no videos available right now. Please check back soon.","এখন কোনো ভিডিও নেই। একটু পরে আবার দেখুন।")}
+if(ADS_RE.test(tl)){const vs=videos.filter(v=>v.active!==false);return vs.length?x("Ads View: open it from Home, tap \"Watch now\" and watch the full video with the page open. When the timer is complete, tap Submit. The reward shown on the video is added after the admin approves it. Each video can be submitted once.","Ads View: হোম থেকে খুলে \"Watch now\" চাপুন এবং পেজ খোলা রেখে পুরো ভিডিও দেখুন। টাইমার শেষ হলে Submit চাপুন। ভিডিওতে যে রিওয়ার্ড লেখা আছে সেটা অ্যাডমিন অ্যাপ্রুভ করার পর ব্যালেন্সে যোগ হবে। একটি ভিডিও একবারই সাবমিট করা যায়।"):x("There are no videos available right now. Please check back soon.","এখন কোনো ভিডিও নেই। একটু পরে আবার দেখুন।")}
+if(APPR_RE.test(tl))return x("Every submission is reviewed by our admin. You can see the status in the Work tab: pending, then approved (the reward is added to your balance) or rejected. Review time can vary. If it is rejected, check the form requirements (details and the password rule) and submit again correctly. If something looks wrong, type \"customer support\".","প্রতিটি সাবমিশন আমাদের অ্যাডমিন রিভিউ করেন। Work ট্যাবে অবস্থা দেখতে পাবেন: pending, তারপর approved (রিওয়ার্ড ব্যালেন্সে যোগ হয়) অথবা rejected। রিভিউয়ের সময় কম-বেশি হতে পারে। রিজেক্ট হলে ফর্মের নিয়ম (তথ্য ও পাসওয়ার্ডের নিয়ম) আবার দেখে ঠিকভাবে সাবমিট করুন। কিছু ঠিক না মনে হলে \"customer support\" লিখুন।");
+if(BAL_RE.test(tl))return x("Your balance is shown at the top right of the app and inside Wallet. It increases when the admin approves your work.","আপনার ব্যালেন্স অ্যাপের উপরে ডানদিকে আর Wallet এ দেখা যায়। অ্যাডমিন আপনার কাজ অ্যাপ্রুভ করলে এটা বাড়ে।");
+if(LEAD_RE.test(tl))return x("Leadership shows today's top earners. Earn more approved rewards to climb up the list.","Leadership এ আজকের সেরা আয়কারীদের তালিকা দেখায়। বেশি অ্যাপ্রুভড রিওয়ার্ড পেলে আপনি তালিকায় উপরে উঠবেন।");
 if(RATE_RE.test(tl))return x("Current rates & status:\n","বর্তমান রেট ও অবস্থা:\n")+T.map(ty=>`• ${ty.name}: ${money(rate(ty.k))} — ${locks.includes(ty.name)?x("Closed","বন্ধ"):x("Open","চালু")}`).join("\n");
 if(STAT_RE.test(tl))return x("What's open right now:\n","এখন যা চালু আছে:\n")+T.map(ty=>`• ${ty.name}: ${locks.includes(ty.name)?x("Closed","বন্ধ"):x("Open","চালু")}`).join("\n");
 if(HOW_RE.test(tl))return x(`You can earn by: selling accounts (${sell.map(s=>s.name).join(", ")}), Math Earn, Micro Job, watching videos in Ads View, and referring friends. Tell me which one (for example "Facebook") and I'll explain step by step.`,`আয় করার উপায়: একাউন্ট বিক্রি (${sell.map(s=>s.name).join(", ")}), Math Earn, Micro Job, Ads View তে ভিডিও দেখা আর বন্ধুদের রেফার করা। কোনটা জানতে চান বলুন (যেমন "Facebook"), আমি ধাপে ধাপে বুঝিয়ে দেব।`);
 return x(`Sorry, I couldn't quite understand that 🙏 Could you please ask using simpler words? I can only help with Freelancer World: rates, open/closed jobs, how to sell accounts, passwords, withdrawals and referrals. To talk to a real person, type "customer support".`,`দুঃখিত, আমি ঠিক বুঝতে পারিনি 🙏 একটু সহজ ভাষায় লিখবেন? আমি শুধু Freelancer World নিয়ে সাহায্য করতে পারি: রেট, কোন কাজ খোলা/বন্ধ, একাউন্ট বিক্রির নিয়ম, পাসওয়ার্ড, টাকা তোলা আর রেফার। মানুষের সাথে কথা বলতে "customer support" লিখুন।`)}
+let BCTX={topic:"",k:""};
+const YES_RE=/^\s*(yes|yeah|yep|ok|okay|sure|please|ji|jii|haa?|han|হ্যাঁ|হ্যা|হাঁ|জি|হুম|ঠিক আছে|আচ্ছা|বলুন|বল)[\s!.।]*$/i;
+const Q={each:/each|every|per (person|friend|referral|user|one)|one by one|protijon|proti jon|prottek|প্রতি|প্রত্যেক|জনের|জন /i,many:/how much|how many|kot[oa]\b|kto\b|কত|কয়|koyta|%|percent|শতাংশ/i,where:/where|link|kothay|কোথায়|কোথা|লিংক/i,min:/minimum|\bmin\b|least|সর্বনিম্ন|মিনিমাম|minimam|কম পক্ষে|কমপক্ষে/i,fee:/\bfee|charge|cut\b|deduct|ফি(?![\u0980-\u09FF])|চার্জ|কাট/i,rate:/rate|price|\bret\b|\bdam\b|রেট|দাম/i,time:/how long|when|days?\b|koto ?din|kokhon|kobe|কতদিন|কতক্ষণ|কখন|কবে|সময়/i,limit:/limit|maximum|\bmax\b|unlimited|সীমা|লিমিট|সর্বোচ্চ|যত খুশি/i,repeat:/again|repeat|many times|more than once|আবার|বারবার|একাধিক|কয়বার/i,other:/other|bkash|bikash|nagad|bank|বিকাশ|নগদ|ব্যাংক|অন্য|only/i,stat:/open|close|chalu|bondho|cholche|খোলা|বন্ধ|চালু|চলছে/i,pass:/pass|পাস/i,how:/\bhow\b|kivabe|kibhabe|kemne|kmne|submit|কিভাবে|কীভাবে|কেমনে|কি করে|কী করে|ধাপ|step/i};
+function topicOf(tl,T){const hit=T.find(ty=>ty.al.some(a=>tl.includes(a)));if(hit)return{topic:"type",k:hit.k};
+if(REFER_RE.test(tl))return{topic:"refer"};if(WD_RE.test(tl))return{topic:"wd"};if(TARGET_RE.test(tl))return{topic:"target"};if(GIFT_RE.test(tl))return{topic:"gift"};if(ADS_RE.test(tl))return{topic:"ads"};if(APPR_RE.test(tl))return{topic:"appr"};if(BAL_RE.test(tl))return{topic:"bal"};if(LEAD_RE.test(tl))return{topic:"lead"};if(PASS_RE.test(tl))return{topic:"pass"};if(RATE_RE.test(tl)||STAT_RE.test(tl))return{topic:"rate"};return null}
+function topicDefault(c,L,T){const w={refer:"referral",wd:"withdraw",target:"target bonus",gift:"gift code",ads:"video",appr:"approval",pass:"password",rate:"rate",bal:"balance",lead:"leaderboard"};
+if(c.topic=="type"){const ty=T.find(z=>z.k==c.k);return ty?typeInfo(ty,L):botAnswer("rate",L)}return botAnswer(w[c.topic]||"help",L)}
+function detail(c,tl,L,T){const x=(en,bn)=>L=="bn"?bn:en,pct=Math.round(FEE*100);
+if(c.topic=="refer"){
+if(Q.each.test(tl)||Q.many.test(tl))return x("For every friend you refer, you get 10% of whatever that friend earns from approved work. It is counted separately for each friend and added to your balance automatically. For example, if a friend earns $1.00, you get $0.10.","আপনি যত বন্ধুকে রেফার করবেন, প্রত্যেকের অ্যাপ্রুভড আয়ের ১০% আপনি পাবেন। এটা প্রত্যেক বন্ধুর জন্য আলাদাভাবে হিসাব হয় এবং নিজে থেকেই আপনার ব্যালেন্সে যোগ হয়। যেমন, কোনো বন্ধু $1.00 আয় করলে আপনি পাবেন $0.10।");
+if(Q.where.test(tl)||Q.how.test(tl))return x("Open Home → Refer, copy your personal referral link and share it. When a friend signs up with your link, you start earning 10% of their approved earnings.","হোম → Refer এ গিয়ে আপনার নিজের রেফার লিংক কপি করে শেয়ার করুন। কোনো বন্ধু আপনার লিংক দিয়ে সাইন আপ করলে তার অ্যাপ্রুভড আয়ের ১০% আপনি পেতে থাকবেন।");
+if(Q.limit.test(tl))return x("I don't see any limit on how many friends you can refer, and the 10% keeps being added whenever they earn. For exact details, type \"customer support\".","কতজনকে রেফার করা যাবে তার কোনো সীমা আমি দেখছি না, আর বন্ধুরা আয় করলেই ১০% যোগ হতে থাকে। সঠিক তথ্যের জন্য \"customer support\" লিখুন।");return null}
+if(c.topic=="wd"){
+if(Q.min.test(tl))return x("The minimum withdrawal is $0.50.","সর্বনিম্ন টাকা তোলার পরিমাণ $0.50।");
+if(Q.fee.test(tl))return x(`A ${pct}% fee is deducted from each withdrawal. For example, if you withdraw $1.00, the fee is ${money(FEE)} and you receive ${money(1-FEE)}.`,`প্রতিবার টাকা তোলার সময় ${pct}% ফি কাটা হয়। যেমন $1.00 তুললে ফি ${money(FEE)} আর আপনি পাবেন ${money(1-FEE)}।`);
+if(Q.time.test(tl))return x("After you tap Withdraw, the request appears in Withdraw history as pending. Our admin reviews and pays it manually, so the time can vary. If it takes too long, type \"customer support\".","Withdraw চাপার পর রিকোয়েস্ট Withdraw history তে pending দেখাবে। আমাদের অ্যাডমিন নিজে রিভিউ করে পেমেন্ট করেন, তাই সময় কম-বেশি হতে পারে। বেশি দেরি হলে \"customer support\" লিখুন।");
+if(Q.other.test(tl))return x("Right now withdrawals are PayPal only.","এখন শুধু PayPal এ টাকা তোলা যায়।");return null}
+if(c.topic=="target"){
+if(Q.many.test(tl))return x("You need 10 successfully sold Gmail accounts to claim $1.00 in the Target section.","Target সেকশন থেকে $1.00 নিতে ১০টি সফলভাবে বিক্রি হওয়া Gmail লাগবে।");
+if(Q.repeat.test(tl))return x("Yes, you can claim it again and again: every 10 more approved Gmail accounts gives another $1.00.","হ্যাঁ, বারবার নেওয়া যায়: আরও প্রতি ১০টি অ্যাপ্রুভড Gmail এ আরেকটা $1.00।");
+if(Q.where.test(tl))return x("Open Target from Home to claim it.","হোম থেকে Target এ ঢুকে নিতে পারবেন।");return null}
+if(c.topic=="type"){const ty=T.find(z=>z.k==c.k);if(!ty)return null;const open=!locks.includes(ty.name);
+if(Q.pass.test(tl)&&FORMS[ty.k])return x("Password requirements:\n","পাসওয়ার্ডের নিয়ম:\n")+passInfo([ty],L);
+if(Q.stat.test(tl))return x(`${ty.name} is currently ${open?"OPEN ✅":"CLOSED ⛔"}.`,`${ty.name} এখন ${open?"চালু আছে ✅":"বন্ধ আছে ⛔"}।`);
+if(Q.how.test(tl))return typeInfo(ty,L);
+if((Q.rate.test(tl)||Q.many.test(tl))&&!/\ball\b|list|সব|সকল/i.test(tl))return x(`The ${ty.name} rate is ${money(rate(ty.k))}.`,`${ty.name} এর রেট ${money(rate(ty.k))}।`);
+if(Q.time.test(tl))return botAnswer("approval",L);return null}
+if(c.topic=="ads"){if(Q.many.test(tl)||Q.how.test(tl)||Q.time.test(tl))return botAnswer("video",L)}
+return null}
+function botReply(t,L){const tl=t.toLowerCase(),T=botTypes(),x=(en,bn)=>L=="bn"?bn:en;
+const tp=topicOf(tl,T);
+if(tp){const weak=tp.topic=="rate"||tp.topic=="pass";if(weak&&BCTX.topic&&BCTX.topic!=tp.topic){const d0=detail(BCTX,tl,L,T);if(d0)return d0}const d=detail(tp,tl,L,T);BCTX=tp;if(d)return d;return botAnswer(t,L)}
+if(BCTX.topic&&YES_RE.test(t))return topicDefault(BCTX,L,T);
+if(BCTX.topic&&BCTX.topic!="rate"&&t.length<=60&&!GREET_RE.test(tl)&&!THANKS_RE.test(tl)&&!BYE_RE.test(tl)&&!WHO_RE.test(tl)&&!HOWTO_RE.test(t)&&!BEST_RE.test(tl)){
+const d=detail(BCTX,tl,L,T);if(d)return d;
+if(Q.how.test(tl)||Q.many.test(tl)||Q.time.test(tl)||Q.each.test(tl)||Q.where.test(tl)||Q.min.test(tl)||Q.fee.test(tl))return x("Here is what I know about it:\n","এ সম্পর্কে আমি যা জানি:\n")+topicDefault(BCTX,L,T)}
+return botAnswer(t,L)}
 async function pickLang(l){if(chat.lang)return;const msgs=collection(db,"chats",U.uid,"msgs"),cd=doc(db,"chats",U.uid),q=chat.pendingQ,add=text=>addDoc(msgs,{from:"bot",text,createdAt:serverTimestamp()});
-try{await setDoc(cd,{lang:l,pendingQ:""},{merge:true});await addDoc(msgs,{from:"user",text:l=="bn"?"বাংলা":"English",createdAt:serverTimestamp()});await add(greetText(l));if(q&&!(GREET_RE.test(q.toLowerCase())&&q.length<=40))await add(botAnswer(q,l))}catch(e){console.error(e);toast("Could not set language. Please try again.")}}
+try{await setDoc(cd,{lang:l,pendingQ:""},{merge:true});await addDoc(msgs,{from:"user",text:l=="bn"?"বাংলা":"English",createdAt:serverTimestamp()});await add(greetText(l));if(q&&!(GREET_RE.test(q.toLowerCase())&&q.length<=40))await add(botReply(q,l))}catch(e){console.error(e);toast("Could not set language. Please try again.")}}
 async function send(){const t=$("#f_msg").value.trim();if(!t)return;$("#f_msg").value="";clearTimeout(ttU);lastTp=0;
 const mode=chat.mode||"bot",msgs=collection(db,"chats",U.uid,"msgs"),cd=doc(db,"chats",U.uid),bot=text=>addDoc(msgs,{from:"bot",text,createdAt:serverTimestamp()});
 try{
@@ -135,7 +176,7 @@ else{const r=3-asks;await bot(sx(`Got it — I'll connect you with our support t
 return}
 if(chat.asks)await setDoc(cd,{asks:0},{merge:true});
 if(fresh&&GREET_RE.test(t.toLowerCase())&&t.length<=40)return;
-await bot(botAnswer(t,L))
+await bot(botReply(t,L))
 }catch(e){console.error("chat send failed",e);toast("Message failed to send. Please check your connection.")}}
 async function sendReview(){if(!stars)return toast("Please choose a rating.");await updateDoc(doc(db,"chats",U.uid),{review:{stars,text:$("#f_rv").value.trim()}});stars=0}
 let leadInit=0;
@@ -227,7 +268,7 @@ const q=(c,w)=>query(collection(db,c),...w);
 un=[onSnapshot(doc(db,"users",u.uid),s=>{me=s.data()||me;draw();hideSplash()}),
 onSnapshot(q("jobs",[orderBy("createdAt","desc")]),s=>{jobs=s.docs.map(d=>({id:d.id,...d.data()}));draw()}),
 onSnapshot(query(collection(db,"banners"),orderBy("createdAt","asc")),s=>{bans={home:[]};s.docs.forEach(d=>{const v=d.data();if(v.page=="home")bans.home.push(v.img);else bans[v.page]=v.img});draw()}),
-onSnapshot(collection(db,"icons"),s=>{icons={};locks=[];agent={};let fl=[];s.docs.forEach(d=>{if(d.id=="_locks")locks=d.data().list||[];else if(d.id=="_cfg")cfg=d.data();else if(d.id=="_agent")agent=d.data();else if(d.id=="_forms")fl=d.data().list||[];else if(d.id=="_theme"){const th=d.data();Object.entries(th).forEach(([k,v])=>document.documentElement.style.setProperty("--"+k,v))}else icons[d.id]=d.data().img});chatAutoFlow();draw()}),
+onSnapshot(collection(db,"icons"),s=>{icons={};locks=[];agent={};let fl=[];s.docs.forEach(d=>{if(d.id=="_locks")locks=d.data().list||[];else if(d.id=="_cfg")cfg=d.data();else if(d.id=="_agent")agent=d.data();else if(d.id=="_forms")fl=d.data().list||[];else if(d.id=="_theme"){const th=d.data();Object.entries(th).forEach(([k,v])=>document.documentElement.style.setProperty("--"+k,v))}else icons[d.id]=d.data().img});buildForms(fl);chatAutoFlow();draw()}),
 onSnapshot(q("notices",[orderBy("createdAt","desc")]),s=>{notes=s.docs.map(d=>d.data());draw()}),
 onSnapshot(q("submissions",[where("uid","==",u.uid)]),s=>{subs=s.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));draw()}),
 onSnapshot(q("withdrawals",[where("uid","==",u.uid)]),s=>{wds=s.docs.map(d=>d.data()).sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));draw()}),
