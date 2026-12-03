@@ -1,0 +1,35 @@
+rules_version='2';
+service cloud.firestore{match /databases/{d}/documents{
+ function admin(){return request.auth!=null&&request.auth.token.email=='mmbnb2022@gmail.com';}
+ function me(){return request.auth!=null;}
+ match /users/{u}{
+  allow read:if me()&&(request.auth.uid==u||admin());
+  allow create:if request.auth.uid==u&&request.resource.data.balance==0&&request.resource.data.keys().hasOnly(['name','email','balance','refBy','createdAt']);
+  allow update:if admin()||(request.auth.uid==u&&(
+   (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance'])&&request.resource.data.balance<resource.data.balance&&request.resource.data.balance>=0)||
+   (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['photo'])&&request.resource.data.photo.size()<40000)||
+   (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance','claimed'])&&request.resource.data.balance==resource.data.balance+1&&request.resource.data.claimed==resource.data.get('claimed',0)+1&&request.resource.data.claimed*10<=resource.data.get('gmailOk',0))||
+   (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance','lastCode'])&&request.resource.data.balance==resource.data.balance+get(/databases/$(d)/documents/coupons/$(request.resource.data.lastCode)).data.bonus&&existsAfter(/databases/$(d)/documents/redeems/$(request.resource.data.lastCode+'_'+u)))||
+   (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance','lastWatch'])&&request.resource.data.balance==resource.data.balance+get(/databases/$(d)/documents/videos/$(request.resource.data.lastWatch)).data.earnPerMin)
+  ));}
+ match /leaders/{l}{allow read:if me();allow write:if admin();}
+ match /chats/{c}{allow read,create,update:if me()&&(request.auth.uid==c||admin());allow delete:if admin();
+  match /msgs/{m}{allow read:if me()&&(request.auth.uid==c||admin());allow create:if me()&&((request.auth.uid==c&&request.resource.data.from in ['user','bot','sys','admin'])||admin());}}
+ match /jobs/{j}{allow read:if me();allow write:if admin();}
+ match /banners/{b}{allow read:if me();allow write:if admin();}
+ match /icons/{i}{allow read:if me();allow write:if admin();}
+ match /notices/{n}{allow read:if me();allow write:if admin();}
+ match /coupons/{c}{allow get:if me();allow list,write:if admin();}
+ match /redeems/{r}{allow read:if admin();
+  allow create:if me()&&request.resource.data.uid==request.auth.uid&&r==request.resource.data.code+'_'+request.auth.uid&&get(/databases/$(d)/documents/coupons/$(request.resource.data.code)).data.active==true;}
+ match /submissions/{s}{allow read:if me()&&(resource.data.uid==request.auth.uid||admin());
+  allow create:if me()&&request.resource.data.uid==request.auth.uid&&request.resource.data.status=='pending';
+  allow update,delete:if admin();}
+ match /withdrawals/{w}{allow read:if me()&&(resource.data.uid==request.auth.uid||admin());
+  allow create:if me()&&request.resource.data.uid==request.auth.uid&&request.resource.data.status=='pending';
+  allow update,delete:if admin();}
+ match /ledger/{l}{allow read:if me()&&(resource.data.uid==request.auth.uid||admin());
+  allow create:if admin()||(me()&&request.resource.data.uid==request.auth.uid&&request.resource.data.type in ['bonus','coupon','video_watch']&&request.resource.data.amount>0);
+  allow update,delete:if admin();}
+ match /videos/{v}{allow read:if me();allow write:if admin();}
+}}
