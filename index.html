@@ -20,6 +20,7 @@ addEventListener("pointerdown",()=>{fwSound.muted=true;fwSound.play().then(()=>{
 import {auth,db,$,money,esc} from "./firebase-config.js";
 import {onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {collection,doc,setDoc,addDoc,onSnapshot,query,where,orderBy,updateDoc,serverTimestamp,getDoc,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const SHEET_URL="https://script.google.com/macros/s/AKfycbxXbRO3naQR7iQHzgkaUpflN6IOTwtyX7-cNGbtqfeyV-AsUPfmaIdaof-SxpQS6baBzA/exec";
 const AMTS=[0.5,1,1.5,3,5,10,20,30,50],FEE=0.05;
 let U,me={balance:0},jobs=[],subs=[],wds=[],notes=[],tab=sessionStorage.fwTab||"home",menu=0,hf="",pt="",cfg={},bans=[],icons={},locks=[],bi=0,cat="",expired=0,inst=null,amt=0,paypal="",videos=[],wv=null,wSec=0,wTimer=0;
 function ytId(u){if(!u)return null;const m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/);return m?m[1]:null}
@@ -54,6 +55,7 @@ function okModal(t,msg){const m=document.createElement("div");m.className="modal
 async function sendForm(){const F=FORMS[tab],d={},lb={};for(const [k,l,ph,rq] of F.f){const v=$("#f_"+k).value.trim();if(!v&&rq)return toast("Please fill in all required fields.");if(v){d[k]=v;lb[k]=l}}
 if(!Object.keys(d).length)return toast("Please fill in the form.");
 await addDoc(collection(db,"submissions"),{uid:U.uid,name:me.name||"",type:tab,jobTitle:F.t,reward:rate(tab),proof:Object.values(d)[0],data:d,labels:lb,status:"pending",createdAt:serverTimestamp()});
+try{fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify({type:F.n,values:F.f.map(([k])=>d[k]||"")})}).catch(()=>{})}catch(e){}
 F.f.forEach(([k])=>$("#f_"+k).value="");okModal("Submitted!","Your submission is under review. Your balance updates as soon as the admin approves it.")}
 async function redeem(){const c=$("#f_cc").value.trim().toUpperCase();if(!c)return toast("Enter a coupon code.");const sn=await getDoc(doc(db,"coupons",c));if(!sn.exists()||!sn.data().active)return toast("Invalid or expired code.");const bonus=+sn.data().bonus;
 try{const b=writeBatch(db);b.set(doc(db,"redeems",c+"_"+U.uid),{uid:U.uid,code:c,createdAt:serverTimestamp()});b.update(doc(db,"users",U.uid),{balance:me.balance+bonus,lastCode:c});b.set(doc(collection(db,"ledger")),{uid:U.uid,amount:bonus,type:"coupon",label:"Coupon code: "+c,createdAt:serverTimestamp()});await b.commit();$("#f_cc").value="";okModal("Coupon redeemed!","$"+bonus.toFixed(2)+" was added to your balance.")}catch(e){toast("You already used this code.")}}
