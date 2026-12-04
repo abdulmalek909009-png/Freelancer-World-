@@ -14,7 +14,7 @@ button.b,.b{border:0;background:linear-gradient(120deg,var(--v),var(--p));color:
 input,textarea,select{width:100%;font:inherit;padding:11px 13px;border:2px solid #e2ddff;border-radius:12px;margin:5px 0;background:#fff}
 input:focus,textarea:focus{outline:0;border-color:var(--v)}
 .price{background:var(--g);color:#fff;font-weight:800;padding:4px 12px;border-radius:99px}
-.pill{padding:3px 11px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:var(--a)}.pill.approved,.pill.paid{background:var(--g)}.pill.rejected{background:#ef4565}
+.pill{padding:3px 11px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:var(--a)}.pill.approved,.pill.paid{background:var(--g)}.pill.rejected{background:#ef4565}.pill.processing{background:#3b82f6}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:8px;box-shadow:0 -6px 20px #6c3cf022;border-radius:22px 22px 0 0;z-index:5;overflow-x:auto}
 nav button{border:0;background:0;font:inherit;font-size:12px;font-weight:700;color:var(--mut);padding:6px 14px;border-radius:14px;white-space:nowrap}nav button.on{background:var(--v);color:#fff}
 .amts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.amts button{padding:12px 0;border:2px solid #e2ddff;background:#fff;border-radius:12px;font:inherit;font-weight:800}.amts button.on{background:var(--v);color:#fff;border-color:var(--v)}
